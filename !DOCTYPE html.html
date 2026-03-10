@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הדמיית מחשבון קצבה צפויה</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0f766e;
+      --accent-soft: #ecfeff;
+      --danger: #b91c1c;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef6f7 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 860px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .form-card,
+    .result-card,
+    .assumptions-card {
+      padding: 22px;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 20px;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 14px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #14b8a6;
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .result-hero {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      padding: 22px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+
+    .result-kicker {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+
+    .result-value {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .result-caption {
+      font-size: 15px;
+      line-height: 1.6;
+      opacity: 0.95;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .detail-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 15px;
+    }
+
+    .detail-row:last-child { border-bottom: 0; }
+
+    .detail-name { color: var(--muted); }
+    .detail-value { font-weight: 700; text-align: left; }
+
+    .formula {
+      background: var(--accent-soft);
+      border: 1px solid #c7f9f6;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 18px;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #166534;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .footnote {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .warning {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .inputs,
+      .stats { grid-template-columns: 1fr; }
+      h1 { font-size: 28px; }
+      .result-value { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>הדמיית מחשבון קצבה צפויה</h1>
+      <div class="subtitle">
+        מחשבון אינטראקטיבי המדגים הערכת קצבה חודשית בפרישה עבור פנסיית ברירת מחדל, על בסיס קלט בסיסי של הגולש והנחות קבועות של שיעור הפקדה, ריבית ריאלית ומקדם קצבה משוער.
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card form-card">
+        <div class="section-title">נתוני קלט</div>
+        <div class="inputs">
+          <div class="field">
+            <label for="sex">מין</label>
+            <select id="sex">
+              <option value="male">גבר</option>
+              <option value="female">אישה</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="birthYear">שנת לידה</label>
+            <input id="birthYear" type="number" min="1940" max="2010" step="1" value="1990" />
+          </div>
+
+          <div class="field">
+            <label for="yearsToRetirement">עוד כמה שנים תפרוש/י</label>
+            <input id="yearsToRetirement" type="number" min="0" max="50" step="1" value="27" />
+          </div>
+
+          <div class="field">
+            <label for="currentSavings">כמה חסכת עד עכשיו</label>
+            <input id="currentSavings" type="number" min="0" step="1000" value="250000" />
+          </div>
+
+          <div class="field full">
+            <label for="currentSalary">שכר חודשי נוכחי</label>
+            <input id="currentSalary" type="number" min="0" step="100" value="18000" />
+            <div class="hint">לצורך ההדמיה, ההפקדה החודשית מחושבת לפי שיעור הפרשה קבוע מהשכר.</div>
+          </div>
+        </div>
+        <div class="warning" id="warning"></div>
+      </div>
+
+      <div>
+        <div class="card result-card">
+          <div class="badge">הדמיה אינטראקטיבית</div>
+          <div class="result-hero">
+            <div class="result-kicker">קצבה חודשית צפויה בפרישה</div>
+            <div class="result-value" id="expectedPension">—</div>
+            <div class="result-caption" id="resultCaption">החישוב מבוסס על צבירה עתידית משוערת ומקדם קצבה מוערך.</div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">מקדם קצבה שחושב</div>
+              <div class="stat-value" id="annuityFactor">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">צבירה צפויה בגיל פרישה</div>
+              <div class="stat-value" id="futureValue">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">הפקדה חודשית מחושבת</div>
+              <div class="stat-value" id="monthlyContribution">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">גיל פרישה מחושב</div>
+              <div class="stat-value" id="retirementAge">—</div>
+            </div>
+          </div>
+
+          <div class="detail-list">
+            <div class="detail-row">
+              <div class="detail-name">גיל נוכחי משוער</div>
+              <div class="detail-value" id="currentAge">—</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-name">ריבית ריאלית שנתית קבועה</div>
+              <div class="detail-value" id="realReturn">—</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-name">שיעור הפרשה לפנסיית ברירת מחדל</div>
+              <div class="detail-value" id="contributionRate">—</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-name">מסלול קצבה בהדמיה</div>
+              <div class="detail-value" id="pensionTrack">—</div>
+            </div>
+          </div>
+
+          <div class="formula">
+            <strong>לוגיקת החישוב:</strong><br />
+            צבירה עתידית = צבירה נוכחית שצוברת תשואה + הפקדות חודשיות שצוברות תשואה עד הפרישה.<br />
+            קצבה צפויה = הצבירה העתידית ÷ מקדם קצבה משוער.<br />
+            המקדם מחושב לפי מין, שנת לידה וגיל הפרישה המחושב, ונועד להמחשה בלבד.
+          </div>
+        </div>
+
+        <div class="card assumptions-card" style="margin-top: 18px;">
+          <div class="section-title">הנחות קבועות במחשבון</div>
+          <div class="detail-list">
+            <div class="detail-row">
+              <div class="detail-name">שיעור הפרשה כולל</div>
+              <div class="detail-value">18.5% מהשכר החודשי</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-name">ריבית ריאלית שנתית</div>
+              <div class="detail-value">3.0%</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-name">בסיס מקדם לגבר יליד 1955 בגיל 67</div>
+              <div class="detail-value">188</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-name">בסיס מקדם לאישה ילידת 1955 בגיל 67</div>
+              <div class="detail-value">198</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-name">שיפור תוחלת חיים להמחשה</div>
+              <div class="detail-value">+1 נקודת מקדם לכל שנת לידה מעל 1955</div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-name">התאמת גיל פרישה</div>
+              <div class="detail-value">-4 נקודות מקדם לכל שנת פרישה מעל 67, +4 לכל שנת פרישה מתחת ל-67</div>
+            </div>
+          </div>
+          <div class="footnote">
+            מדובר בהדמיה שיווקית בסיסית ולא בייעוץ פנסיוני. הקצבה בפועל תיקבע במועד הפרישה לפי תקנון הקרן, מסלול הקצבה, לוחות התמותה, תשואות עתידיות, דמי ניהול והדין החל במועד הפרישה.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRENT_YEAR = 2026;
+    const CONTRIBUTION_RATE = 0.185;
+    const REAL_RETURN_ANNUAL = 0.03;
+    const REFERENCE_YEAR = 1955;
+    const REFERENCE_RETIREMENT_AGE = 67;
+    const AGE_ADJUSTMENT_PER_YEAR = 4;
+
+    const els = {
+      sex: document.getElementById('sex'),
+      birthYear: document.getElementById('birthYear'),
+      yearsToRetirement: document.getElementById('yearsToRetirement'),
+      currentSavings: document.getElementById('currentSavings'),
+      currentSalary: document.getElementById('currentSalary'),
+      expectedPension: document.getElementById('expectedPension'),
+      annuityFactor: document.getElementById('annuityFactor'),
+      futureValue: document.getElementById('futureValue'),
+      monthlyContribution: document.getElementById('monthlyContribution'),
+      retirementAge: document.getElementById('retirementAge'),
+      currentAge: document.getElementById('currentAge'),
+      realReturn: document.getElementById('realReturn'),
+      contributionRate: document.getElementById('contributionRate'),
+      pensionTrack: document.getElementById('pensionTrack'),
+      resultCaption: document.getElementById('resultCaption'),
+      warning: document.getElementById('warning')
+    };
+
+    function formatCurrency(num) {
+      return new Intl.NumberFormat('he-IL', {
+        style: 'currency',
+        currency: 'ILS',
+        maximumFractionDigits: 0
+      }).format(num);
+    }
+
+    function formatNumber(num, digits = 0) {
+      return new Intl.NumberFormat('he-IL', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(num);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function estimateAnnuityFactor(sex, birthYear, retirementAge) {
+      const base = sex === 'female' ? 198 : 188;
+      const cohortAdjustment = birthYear - REFERENCE_YEAR;
+      const ageAdjustment = (REFERENCE_RETIREMENT_AGE - retirementAge) * AGE_ADJUSTMENT_PER_YEAR;
+      const factor = base + cohortAdjustment + ageAdjustment;
+      return clamp(factor, sex === 'female' ? 170 : 160, sex === 'female' ? 260 : 250);
+    }
+
+    function calculateFutureValue(currentSavings, monthlyContribution, yearsToRetirement) {
+      const months = Math.max(0, Math.round(yearsToRetirement * 12));
+      if (months === 0) return currentSavings;
+
+      const monthlyRate = Math.pow(1 + REAL_RETURN_ANNUAL, 1 / 12) - 1;
+      const currentSavingsFV = currentSavings * Math.pow(1 + monthlyRate, months);
+      const contributionsFV = monthlyContribution * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+      return currentSavingsFV + contributionsFV;
+    }
+
+    function update() {
+      const sex = els.sex.value;
+      const birthYear = Number(els.birthYear.value);
+      const yearsToRetirement = Number(els.yearsToRetirement.value);
+      const currentSavings = Number(els.currentSavings.value);
+      const currentSalary = Number(els.currentSalary.value);
+
+      els.warning.textContent = '';
+
+      if ([birthYear, yearsToRetirement, currentSavings, currentSalary].some(v => Number.isNaN(v))) {
+        return;
+      }
+
+      const currentAge = CURRENT_YEAR - birthYear;
+      const retirementAge = currentAge + yearsToRetirement;
+
+      if (birthYear < 1940 || birthYear > CURRENT_YEAR) {
+        els.warning.textContent = 'נא להזין שנת לידה תקינה.';
+      } else if (yearsToRetirement < 0 || yearsToRetirement > 50) {
+        els.warning.textContent = 'נא להזין מספר שנים סביר עד הפרישה.';
+      } else if (retirementAge < 50 || retirementAge > 80) {
+        els.warning.textContent = 'גיל הפרישה המחושב נראה חריג ביחס להנחות המחשבון.';
+      }
+
+      const monthlyContribution = currentSalary * CONTRIBUTION_RATE;
+      const annuityFactor = estimateAnnuityFactor(sex, birthYear, retirementAge);
+      const futureValue = calculateFutureValue(currentSavings, monthlyContribution, yearsToRetirement);
+      const expectedPension = futureValue / annuityFactor;
+
+      els.expectedPension.textContent = formatCurrency(expectedPension);
+      els.annuityFactor.textContent = formatNumber(annuityFactor, 0);
+      els.futureValue.textContent = formatCurrency(futureValue);
+      els.monthlyContribution.textContent = formatCurrency(monthlyContribution);
+      els.retirementAge.textContent = formatNumber(retirementAge, 0);
+      els.currentAge.textContent = formatNumber(currentAge, 0);
+      els.realReturn.textContent = formatNumber(REAL_RETURN_ANNUAL * 100, 1) + '%';
+      els.contributionRate.textContent = formatNumber(CONTRIBUTION_RATE * 100, 1) + '%';
+      els.pensionTrack.textContent = 'מסלול הדמיה בסיסי עם קצבת שאירים 60%';
+      els.resultCaption.textContent = `החישוב מבוסס על ${formatNumber(yearsToRetirement, 0)} שנות חיסכון נוספות, צבירה שוטפת ומקדם קצבה מוערך של ${formatNumber(annuityFactor, 0)}.`;
+    }
+
+    ['input', 'change'].forEach(eventName => {
+      Object.values(els).forEach(el => {
+        if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT')) {
+          el.addEventListener(eventName, update);
+        }
+      });
+    });
+
+    update();
+  </script>
+</body>
+</html>
